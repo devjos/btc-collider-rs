@@ -29,7 +29,7 @@ pub fn private_key_to_wif(private_key: &BigUint, compressed: bool) -> String {
 
     // Step 4: Perform double SHA256 hash for checksum
     let first_hash = Sha256::digest(&extended_key);
-    let second_hash = Sha256::digest(&first_hash);
+    let second_hash = Sha256::digest(first_hash);
 
     // Step 5: Append first 4 bytes as checksum to extended key
     extended_key.extend_from_slice(&second_hash[0..4]);

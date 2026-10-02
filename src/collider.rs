@@ -48,13 +48,13 @@ pub struct ColliderResult {
     pub found_keys: Vec<FoundKey>,
 }
 
-static ONE: LazyLock<BigUint> = LazyLock::new(|| BigUint::one());
-const BETA: LazyLock<BigUint> = LazyLock::new(|| {
+static ONE: LazyLock<BigUint> = LazyLock::new(BigUint::one);
+static BETA: LazyLock<BigUint> = LazyLock::new(|| {
     BigUint::from_bytes_be(&hex!(
         "7ae96a2b657c07106e64479eac3434e99cf0497512f58995c1396c28719501ee"
     ))
 });
-const P: LazyLock<BigUint> = LazyLock::new(|| {
+static P: LazyLock<BigUint> = LazyLock::new(|| {
     BigUint::from_bytes_be(&hex!(
         "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F"
     ))
@@ -156,7 +156,7 @@ impl Collider<'_> {
         point_strategy: &PointStrategy,
         found_keys: &mut Vec<FoundKey>,
     ) {
-        let (compressed, uncompressed) = hash_util::hash_public_key(&public_key);
+        let (compressed, uncompressed) = hash_util::hash_public_key(public_key);
 
         if self.addresses.contains(&compressed) {
             let found_key = FoundKey {
@@ -237,9 +237,9 @@ mod tests {
 
         assert_eq!(5, result.found_keys.len());
         let expected: [u32; 5] = [7, 8, 21, 49, 76];
-        for i in 0..5 {
+        for (i, item) in expected.iter().enumerate() {
             assert_eq!(
-                expected[i],
+                *item,
                 result.found_keys.get(i).unwrap().key.to_u32().unwrap()
             )
         }
@@ -265,7 +265,7 @@ mod tests {
 
         assert_eq!(1, result.found_keys.len());
         let expected_key = BigUint::from_str_radix("101d83275fb2bc7e0c", 16).unwrap();
-        assert_eq!(expected_key, result.found_keys.get(0).unwrap().key);
+        assert_eq!(expected_key, result.found_keys.first().unwrap().key);
     }
 
     #[parameterized( wif = {
@@ -286,9 +286,9 @@ mod tests {
         assert_eq!(2, result.found_keys.len());
 
         let private_key = BigUint::from_bytes_be(&private_key);
-        assert_eq!(private_key, result.found_keys.get(0).unwrap().key);
+        assert_eq!(private_key, result.found_keys.first().unwrap().key);
         assert!(matches!(
-            result.found_keys.get(0).unwrap().strategy,
+            result.found_keys.first().unwrap().strategy,
             OriginalPoint
         ));
         assert_eq!(private_key, result.found_keys.get(1).unwrap().key);
@@ -324,16 +324,16 @@ mod tests {
     })]
     fn segwit(hex_key: &str, address: &str) {
         let mut addresses = HashSet::new();
-        addresses.insert(btc_address::p2wpkh_address_to_160_bit_hash(&address));
-        let key = BigUint::from_str_radix(&hex_key, 16).unwrap();
+        addresses.insert(btc_address::p2wpkh_address_to_160_bit_hash(address));
+        let key = BigUint::from_str_radix(hex_key, 16).unwrap();
 
         let result = run_collider_test(key.clone(), &addresses);
 
         assert_eq!(1, result.found_keys.len());
-        assert_eq!(key, result.found_keys.get(0).unwrap().key);
+        assert_eq!(key, result.found_keys.first().unwrap().key);
         assert_eq!(
             hex_key,
-            result.found_keys.get(0).unwrap().key.to_str_radix(16)
+            result.found_keys.first().unwrap().key.to_str_radix(16)
         );
     }
 
@@ -350,18 +350,18 @@ mod tests {
     })]
     fn segwit_from_wif(wif: &str, address: &str) {
         let mut addresses = HashSet::new();
-        addresses.insert(btc_address::p2wpkh_address_to_160_bit_hash(&address));
+        addresses.insert(btc_address::p2wpkh_address_to_160_bit_hash(address));
         let key = BigUint::from_bytes_be(&wif_to_private_key(wif));
 
         let result = run_collider_test(key.clone(), &addresses);
 
         assert_eq!(1, result.found_keys.len());
-        assert_eq!(key, result.found_keys.get(0).unwrap().key);
+        assert_eq!(key, result.found_keys.first().unwrap().key);
         assert!(matches!(
-            result.found_keys.get(0).unwrap().strategy,
+            result.found_keys.first().unwrap().strategy,
             OriginalPoint
         ));
-        assert_eq!(result.found_keys.get(0).unwrap().compressed, true);
+        assert!(result.found_keys.first().unwrap().compressed);
         //assert_eq!(hex_key, result.found_keys.get(0).unwrap().to_str_radix(16));
     }
 
@@ -391,7 +391,7 @@ mod tests {
             addresses.insert(uncompressed);
         }
 
-        let private_key = BigUint::from_str_radix(&private_key, 16).unwrap();
+        let private_key = BigUint::from_str_radix(private_key, 16).unwrap();
         let result = run_collider_test(private_key.clone(), &addresses);
 
         //We expect 6 endomorphism points, address can be both compressed and uncompressed
@@ -421,6 +421,5 @@ mod tests {
                     .is_some()
             );
         }
-
     }
 }

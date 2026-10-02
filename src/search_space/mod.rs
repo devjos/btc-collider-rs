@@ -24,7 +24,7 @@ impl SearchSpace {
             panic!("Line must be of format <number>-<number>");
         }
 
-        let start_inclusive = BigUint::from_str_radix(splitted.get(0).unwrap(), 16).unwrap();
+        let start_inclusive = BigUint::from_str_radix(splitted.first().unwrap(), 16).unwrap();
         let end_exclusive = BigUint::from_str_radix(splitted.get(1).unwrap(), 16).unwrap();
 
         SearchSpace {
@@ -36,11 +36,11 @@ impl SearchSpace {
     fn can_merge(&self, other: &SearchSpace) -> bool {
         let compared = self.start_inclusive.cmp(&other.start_inclusive);
         if compared.is_lt() {
-            return self.end_exclusive.cmp(&other.start_inclusive).is_ge();
+            self.end_exclusive.cmp(&other.start_inclusive).is_ge()
         } else if compared.is_eq() {
-            return true;
+            true
         } else {
-            return self.start_inclusive.cmp(&other.end_exclusive).is_le();
+            self.start_inclusive.cmp(&other.end_exclusive).is_le()
         }
     }
 

@@ -21,7 +21,7 @@ impl SearchSpaceProvider for PuzzleSearchSpaceProvider {
     fn next(&mut self) -> SearchSpace {
         let mut rng = rand::rng();
         let start_inclusive: BigUint = rng.random_biguint_range(&self.lower_end, &self.upper_end);
-        let number_of_keys: u64 = 0_800_000;
+        let number_of_keys: u64 = 800_000;
         let number_of_keys = BigUint::from(number_of_keys);
         let end_exclusive = start_inclusive.clone().add(&number_of_keys);
 

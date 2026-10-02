@@ -23,7 +23,7 @@ pub fn get_address_type(address: &str) -> BTCAddressType {
             return ERR;
         } else {
             let (_, _, data) =
-                segwit.unwrap_or_else(|_| panic!("Invalid segwit address: {}", &address));
+                segwit.unwrap_or_else(|_| panic!("Invalid segwit address: {}", address));
             return if data.len() == 20 {
                 BTCAddressType::P2WPKH
             } else {
@@ -37,7 +37,7 @@ pub fn get_address_type(address: &str) -> BTCAddressType {
 
 pub fn p2wpkh_address_to_160_bit_hash(address: &str) -> H160 {
     let (_hrp, _, data) =
-        segwit::decode(address).unwrap_or_else(|_| panic!("Invalid segwit address: {}", &address));
+        segwit::decode(address).unwrap_or_else(|_| panic!("Invalid segwit address: {}", address));
 
     let hash: [u8; 20] = data[0..20].try_into().unwrap();
     H160::from(hash)
@@ -80,11 +80,11 @@ mod tests {
     })]
     fn can_get_hash_from_p2pk(key: u128, uncompressed_address: &str, compressed_address: &str) {
         assert!(matches!(
-            get_address_type(&uncompressed_address),
+            get_address_type(uncompressed_address),
             BTCAddressType::P2PK
         ));
         assert!(matches!(
-            get_address_type(&compressed_address),
+            get_address_type(compressed_address),
             BTCAddressType::P2PK
         ));
 
@@ -111,9 +111,9 @@ mod tests {
     "008581bccad6f717b29778f528873515a4d7dec1",
     })]
     fn can_get_hash_from_bech32(address: &str, expected_hash: &str) {
-        assert!(matches!(get_address_type(&address), BTCAddressType::P2WPKH));
+        assert!(matches!(get_address_type(address), BTCAddressType::P2WPKH));
 
-        let actual = p2wpkh_address_to_160_bit_hash(&address);
+        let actual = p2wpkh_address_to_160_bit_hash(address);
         let expected = H160::from_str(expected_hash).unwrap();
 
         assert_eq!(expected, actual);

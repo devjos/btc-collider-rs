@@ -1,5 +1,3 @@
-pub use clap::parser;
-
 pub mod address_file;
 pub mod btc_address;
 pub mod collider;

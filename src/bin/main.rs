@@ -59,8 +59,8 @@ fn main() {
     };
 
     let hashes = address_file::read_addresses_file("addresses/latest.txt.gz");
-    let hashes = Arc::new(RwLock::new(hashes));
-    let secp = Arc::new(RwLock::new(Secp256k1::new()));
+    let hashes = Arc::new(hashes);
+    let secp = Arc::new(Secp256k1::new());
 
     let search_space_provider = Arc::new(RwLock::new(search_space_provider));
     let mut thread_handles = Vec::new();
@@ -99,16 +99,16 @@ fn main() {
 }
 
 fn run_search(
-    hashes: Arc<RwLock<HashSet<H160>>>,
-    secp: Arc<RwLock<Secp256k1<All>>>,
+    hashes: Arc<HashSet<H160>>,
+    secp: Arc<Secp256k1<All>>,
     search_space_provider: Arc<RwLock<Box<dyn SearchSpaceProvider>>>,
     continue_search: Arc<AtomicBool>,
 ) {
-    let hashes = hashes.read().unwrap();
+    let hashes = Arc::clone(&hashes);
 
     let collider = Collider {
         addresses: &hashes,
-        secp: &secp.read().unwrap(),
+        secp: &Arc::clone(&secp),
     };
 
     while continue_search.load(Ordering::Relaxed) {

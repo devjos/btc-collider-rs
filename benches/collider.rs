@@ -1,10 +1,11 @@
 use btc_collider_rs::collider::Collider;
 use btc_collider_rs::search_space::SearchSpace;
 use btc_collider_rs::{hash_util, key_util};
-use criterion::{Criterion, black_box, criterion_group, criterion_main};
+use criterion::{Criterion, criterion_group, criterion_main};
 use num_bigint::BigUint;
 use secp256k1::Secp256k1;
 use std::collections::HashSet;
+use std::hint::black_box;
 
 fn criterion_benchmark(c: &mut Criterion) {
     let secp = Secp256k1::new();
@@ -26,10 +27,8 @@ fn criterion_benchmark(c: &mut Criterion) {
     });
 
     let secret_key: u32 = 1;
-    let public_key = key_util::get_public_key_from_private_key_vec(
-        BigUint::from(secret_key).to_bytes_be(),
-        &collider.secp,
-    );
+    let public_key =
+        key_util::get_public_key_from_private_key_vec(BigUint::from(secret_key).to_bytes_be());
     c.bench_function("hash", |b| {
         b.iter(|| hash_util::hash_public_key(black_box(&public_key)))
     });

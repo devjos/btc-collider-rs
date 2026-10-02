@@ -17,7 +17,7 @@ pub fn get_public_key_from_private_key_vec(key: Vec<u8>) -> PublicKey {
 
 pub fn get_public_key_from_private_key(key: [u8; 32]) -> PublicKey {
     let secret_key = SecretKey::from_secret_bytes(key).expect("32 bytes, within curve order");
-    PublicKey::from_secret_key(&secret_key)
+    get_public_key_from_secret_key(secret_key)
 }
 
 pub fn get_public_key_from_secret_key(secret_key: SecretKey) -> PublicKey {
